@@ -1,4 +1,6 @@
 import pygame
+import random
+import math
 
 
 
@@ -67,6 +69,22 @@ class ParticleSystem():
 
         self. particles.append(particle)
 
+    def burst(self, pos):
+        colors = [(255, 90, 40), (255, 170, 50), (255, 235, 150)]
+
+        for count in range(45):
+            angle = random.uniform(0, 2 * math.pi)
+            speed = random.uniform(80,260)
+
+            vx = math.cos(angle) * speed
+            vy = math.sin(angle) * speed
+
+            size = random.randrange(4, 11)
+            life = random.randrange(400, 1001)
+            color = random.choice(colors)
+
+            self.spawn_particles(pos, (vx, vy), size, life, color)
+
     def update(self, dt):
         alive_particles = []
 
@@ -106,7 +124,7 @@ def main():
                     running = False
 
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-                vfx.spawn_particles(event.pos, (160, -100))
+                vfx.burst(event.pos)
 
         #Update Event
         vfx.update(dt)
