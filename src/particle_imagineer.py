@@ -1,5 +1,60 @@
 import pygame
 
+
+
+class Particle():
+
+    def __init__(self, pos=(0,0), size=8, life=1000, velocity=(0,0),
+                 color=(255,180,70)):
+
+        self.pos = pos
+        self.size = size
+        self.life = life
+        self.velocity = velocity
+        self.color = pygame.Color(*color)
+        self.age = 0
+        self.dead = False
+        self.alpha = 255
+        self.surface = self.update_surface()
+
+    def update(self, dt):
+        self.age += dt
+
+        if self.age >= self.life:
+            self.dead = True
+            self.alpha = 0
+            return
+
+        self.alpha = int(255 * (1 - self.age/self.life))
+        self._update_pos(dt)
+
+    def update_pos(self, dt):
+        x, y = self.pos
+        vx, vy = self.velocity
+
+        x += vx * (dt / 1000)
+        x += vy * (dt / 1000)
+
+        self.pos = (x, y)
+
+    def update_surface(self):
+        surf = pygame.Surface((self.size, self.size), pygame.SRCALPHA)
+        center = (self.size // 2, self.size // 2)
+
+        pygame.draw.circle(surf, self.color, center, self.size // 2)
+        return surf
+
+    def draw(self, surface):
+        if self.dead:
+            return
+
+        self.surface.set_alpha(self.alpha)
+        x, y = self.pos
+
+        surface.blit(self.surface, (int(x - self.size // 2),
+                                    int(y - self.size // 2)))
+
+
 def main():
 
     pygame.init()
