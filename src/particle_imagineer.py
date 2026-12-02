@@ -26,14 +26,14 @@ class Particle():
             return
 
         self.alpha = int(255 * (1 - self.age/self.life))
-        self._update_pos(dt)
+        self.update_pos(dt)
 
     def update_pos(self, dt):
         x, y = self.pos
         vx, vy = self.velocity
 
         x += vx * (dt / 1000)
-        x += vy * (dt / 1000)
+        y += vy * (dt / 1000)
 
         self.pos = (x, y)
 
@@ -55,6 +55,33 @@ class Particle():
                                     int(y - self.size // 2)))
 
 
+class ParticleSystem():
+
+    def __init__(self):
+        self.particles = []
+
+    def spawn_particles(self, pos, velocity, size=8, life=1000,
+                        color=(255,180,70)):
+        particle = Particle(pos, size=size, life=life, velocity=velocity,
+                            color=color)
+
+        self. particles.append(particle)
+
+    def update(self, dt):
+        alive_particles = []
+
+        for particle in self.particles:
+            particle.update(dt)
+
+            if not particle.dead:
+                alive_particles.append(particle)
+
+        self.particles = alive_particles
+
+    def draw(self, surface):
+        for particle in self.particles:
+            particle.draw(surface)
+
 def main():
 
     pygame.init()
@@ -64,6 +91,7 @@ def main():
 
     resolution = (800, 600)
     screen = pygame.display.set_mode(resolution)
+    vfx = ParticleSystem()
 
     running = True
     while running:
@@ -77,12 +105,16 @@ def main():
                 if event.key == pygame.K_ESCAPE:
                     running = False
 
-        #Update Event
+            elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                vfx.spawn_particles(event.pos, (160, -100))
 
+        #Update Event
+        vfx.update(dt)
 
         #Render / Display
         background = pygame.Color(12, 15, 24)
         screen.fill(background)
+        vfx.draw(screen)
         pygame.display.flip()
 
         dt = clock.tick(60)
