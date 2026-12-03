@@ -61,6 +61,7 @@ class ParticleSystem():
 
     def __init__(self):
         self.particles = []
+        self.mode = "burst"
 
     def spawn_particles(self, pos, velocity, size=8, life=1000,
                         color=(255,180,70)):
@@ -84,6 +85,26 @@ class ParticleSystem():
             color = random.choice(colors)
 
             self.spawn_particles(pos, (vx, vy), size, life, color)
+
+    def aura(self, pos):
+        colors = [(120,100,255), (180,100,255), (220,190,255)]
+
+        for count in range(3):
+            angle = random.uniform(0, 2 * math.pi)
+            radius = random.uniform(25, 65)
+
+            x = pos[0] + math.cos(angle) * radius
+            y = pos[1] + math.sin(angle) * radius
+
+            speed = random.uniform(20, 60)
+            vx = -math.sin(angle) * speed
+            vy = math.cos(angle) * speed
+
+            size = random.randrange(3, 8)
+            life = random.randrange(500, 1200)
+            color = random.choice(colors)
+
+            self.spawn_particles((x,y), (vx, vy), size, life, color)
 
     def update(self, dt):
         alive_particles = []
@@ -123,10 +144,20 @@ def main():
                 if event.key == pygame.K_ESCAPE:
                     running = False
 
+                elif event.key == pygame.K_1:
+                    vfx.mode = "burst"
+
+                elif event.key == pygame.K_2:
+                    vfx.mode = "aura"
+
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-                vfx.burst(event.pos)
+                if vfx.mode == "burst":
+                    vfx.burst(event.pos)
 
         #Update Event
+        if vfx.mode == "aura" and pygame.mouse.get_focused():
+            vfx.aura(pygame.mouse.get_pos())
+
         vfx.update(dt)
 
         #Render / Display
