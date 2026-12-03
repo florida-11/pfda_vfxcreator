@@ -69,9 +69,15 @@ class ParticleSystem():
             [(120, 100, 255), (180, 100, 255), (220, 190, 255)],
             [(40, 190, 90), (100, 255, 150), (200, 255, 180)]
         ]
+        self.size_scale = 1.0
+        self.life_scale = 1.0
 
     def spawn_particles(self, pos, velocity, size=8, life=1000,
                         color=(255,180,70)):
+
+        size = max(2, int(size * self.size_scale))
+        life = max(100, int(life * self.life_scale))
+        
         particle = Particle(pos, size=size, life=life, velocity=velocity,
                             color=color)
 
@@ -132,6 +138,14 @@ class ParticleSystem():
     def change_palette(self):
         self.palette_index = (self.palette_index + 1) % len(self.palettes)
 
+    def adjust_size(self, amount):
+        self.size_scale += amount
+        self.size_scale = max(0.5, min(2.0, self.size_scale))
+
+    def adjust_life(self, amount):
+        self.life_scale += amount
+        self.life_scale = max(0.5, min(2.0, self.life_scale))
+
     def update(self, dt):
         alive_particles = []
 
@@ -181,6 +195,18 @@ def main():
 
                 elif event.key == pygame.K_c:
                     vfx.change_palette()
+
+                elif event.key == pygame.K_UP:
+                    vfx.adjust_size(0.25)
+
+                elif event.key == pygame.K_DOWN:
+                    vfx.adjust_size(-0.25)
+
+                elif event.key == pygame.K_RIGHT:
+                    vfx.adjust_life(0.25)
+
+                elif event.key == pygame.K_LEFT:
+                    vfx.adjust_life(-0.25)
 
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                 if vfx.mode == "burst":
