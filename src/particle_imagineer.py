@@ -62,6 +62,13 @@ class ParticleSystem():
     def __init__(self):
         self.particles = []
         self.mode = "burst"
+        self.palette_index = 0
+        self.palettes = [
+            [(255, 90, 40), (255, 170, 50), (255, 235, 150)],
+            [(40, 150, 255), (80, 230, 255), (180, 245, 255)],
+            [(120, 100, 255), (180, 100, 255), (220, 190, 255)],
+            [(40, 190, 90), (100, 255, 150), (200, 255, 180)]
+        ]
 
     def spawn_particles(self, pos, velocity, size=8, life=1000,
                         color=(255,180,70)):
@@ -71,7 +78,6 @@ class ParticleSystem():
         self. particles.append(particle)
 
     def burst(self, pos):
-        colors = [(255, 90, 40), (255, 170, 50), (255, 235, 150)]
 
         for count in range(45):
             angle = random.uniform(0, 2 * math.pi)
@@ -82,12 +88,11 @@ class ParticleSystem():
 
             size = random.randrange(4, 11)
             life = random.randrange(400, 1001)
-            color = random.choice(colors)
+            color = self.pick_color()
 
             self.spawn_particles(pos, (vx, vy), size, life, color)
 
     def aura(self, pos):
-        colors = [(120,100,255), (180,100,255), (220,190,255)]
 
         for count in range(3):
             angle = random.uniform(0, 2 * math.pi)
@@ -102,12 +107,11 @@ class ParticleSystem():
 
             size = random.randrange(3, 8)
             life = random.randrange(500, 1200)
-            color = random.choice(colors)
+            color = self.pick_color()
 
             self.spawn_particles((x,y), (vx, vy), size, life, color)
 
     def paint_trail(self, pos):
-        colors = [(40, 150, 255), (80,230,255), (180, 245, 255)]
 
         for count in range(4):
             x = pos[0] + random.randint(-4, 4)
@@ -118,9 +122,15 @@ class ParticleSystem():
 
             size = random.randrange(4, 10)
             life = random.randrange(700, 1500)
-            color = random.choice(colors)
+            color = self.pick_color()
 
             self.spawn_particles((x,y), (vx,vy), size, life, color)
+
+    def pick_color(self):
+        return random.choice(self.palettes[self.palette_index])
+
+    def change_palette(self):
+        self.palette_index = (self.palette_index + 1) % len(self.palettes)
 
     def update(self, dt):
         alive_particles = []
@@ -168,6 +178,9 @@ def main():
 
                 elif event.key == pygame.K_3:
                     vfx.mode = "trail"
+
+                elif event.key == pygame.K_c:
+                    vfx.change_palette()
 
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                 if vfx.mode == "burst":
