@@ -106,6 +106,22 @@ class ParticleSystem():
 
             self.spawn_particles((x,y), (vx, vy), size, life, color)
 
+    def paint_trail(self, pos):
+        colors = [(40, 150, 255), (80,230,255), (180, 245, 255)]
+
+        for count in range(4):
+            x = pos[0] + random.randint(-4, 4)
+            y = pos[1] + random.randint(-4, 4)
+
+            vx = random.uniform(-20, 20)
+            vy = random.uniform(-20, 20)
+
+            size = random.randrange(4, 10)
+            life = random.randrange(700, 1500)
+            color = random.choice(colors)
+
+            self.spawn_particles((x,y), (vx,vy), size, life, color)
+
     def update(self, dt):
         alive_particles = []
 
@@ -150,9 +166,16 @@ def main():
                 elif event.key == pygame.K_2:
                     vfx.mode = "aura"
 
+                elif event.key == pygame.K_3:
+                    vfx.mode = "trail"
+
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                 if vfx.mode == "burst":
                     vfx.burst(event.pos)
+
+            elif event.type == pygame.MOUSEMOTION:
+                if vfx.mode == "trail":
+                    vfx.paint_trail(event.pos)
 
         #Update Event
         if vfx.mode == "aura" and pygame.mouse.get_focused():
