@@ -4,6 +4,7 @@ import math
 import glob
 import os
 from datetime import datetime
+import moviepy
 
 
 class Particle():
@@ -224,6 +225,48 @@ class FrameRecorder():
 
         print(f"Screenshot saved: {path}")
 
+    def export_video(self):
+        if self.recording:
+            print("Finish recording before exporting a video.")
+            return
+
+        if self.folder_path is None or self.frame_number < self.total_frames:
+            self.status = "Record a sequence first"
+            return
+        print("Creating MP4...")
+
+        try:
+            path = create_timelapse_video(self.folder_path, self.fps)
+        except(ImportError, OSError, ValueError) as error:
+            self.status = "MP4 Export Failed"
+            print(error)
+            return
+
+        self.status = "MP4 video saved"
+        print(f"Video saved: {path}")
+
+def create_timelapse_video(folder_path, fps):
+    try:
+        from moviepy import ImageSequenceClip
+    except ImportError:
+        from moviepy.editor import ImageSequenceClip
+
+    img_seq = glob.glob(os.path.join(folder_path, "frame_*.png"))
+    img_seq.sort()
+
+    if not img_seq:
+        raise ValueError("No PNG Frames found.")
+
+    clip = ImageSequenceClip(img_seq, fps=fps)
+    output_path = os.path.join(folder_path, "effect.mp4")
+
+    try:
+        clip.write_videofile(output_path, codec="libx264", audio=False)
+    finally:
+        clip.close()
+
+    return output_path
+
 def draw_controls(screen, font, vfx, recorder):
     mode_names = {"burst": "Spark Burst",
                   "aura": "Magic Aura",
@@ -244,6 +287,7 @@ def draw_controls(screen, font, vfx, recorder):
         "Left/Right - Particle Lifetime",
         "S - Save screenshot",
         "R - Record 90 frames",
+        "V - Export last take as MP4",
         "H - Hide controls | Esc - Exit",
         recorder.status
     ]
@@ -318,6 +362,11 @@ def main():
 
                 elif event.key == pygame.K_r:
                     recorder.start()
+
+                elif event.key == pygame.K_v:
+                    recorder.export_video()
+                    clock.tick()
+                    dt = 0
 
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                 if vfx.mode == "burst":
