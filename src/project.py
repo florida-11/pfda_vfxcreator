@@ -280,7 +280,7 @@ def draw_controls(screen, font, vfx, recorder):
         f"Palette: {palette_names[vfx.palette_index]}",
         f"Size: {vfx.size_scale:.2f}x Life: {vfx.life_scale:.2f}x",
         "",
-        "1 Brust | 2 Aura | 3 Trail",
+        "1 Burst | 2 Aura | 3 Trail",
         "C - Change Palette",
         "Up/Down - Particle Size",
         "Left/Right - Particle Lifetime",
