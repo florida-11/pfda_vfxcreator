@@ -1,7 +1,9 @@
 import pygame
 import random
 import math
-
+import glob
+import os
+from datetime import datetime
 
 
 class Particle():
@@ -161,7 +163,68 @@ class ParticleSystem():
         for particle in self.particles:
             particle.draw(surface)
 
-def draw_controls(screen, font, vfx):
+class FrameRecorder():
+    def __init__(self, export_folder):
+        self.export_folder = export_folder
+        self.fps = 30
+        self.total_frames = self.fps * 3
+        self.frame_number = 0
+        self.elasped = 0
+        self.recording = False
+        self.folder_path = None
+        self.status = "Ready"
+
+    def start(self):
+        if self.recording:
+            return
+
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+        self.folder_path = os.path.join(self.export_folder, f"take{timestamp}")
+
+        os.makedirs(self.folder_path, exist_ok=True)
+
+        self.frame_number = 0
+        self.elapsed = 0
+        self.recording = True
+        self.status = f"Recording: 0/{self.total_frames}"
+
+    def capture(self, surface, dt):
+        if not self.recording:
+            return
+
+        self.elapsed += dt
+        interval = 1000 / self.fps
+
+        if self.elapsed < interval:
+            return
+
+        self.elapsed %= interval
+        self.frame_number += 1
+
+        filename = f"frame_{self.frame_number:04d}.png"
+        path = os.path.join(self.folder_path, filename)
+        pygame.image.save(surface, path)
+
+        self.status = f"Recording: {self.frame_number}/{self.total_frames}"
+
+        if self.frame_number >= self.total_frames:
+            self.recording = False
+            self.status = "PNG sequece saved"
+            print(f"Image sequence saved: {self.folder_path}")
+
+    def save_screenshot(self, surface):
+        os.makedirs(self.export_folder, exist_ok=True)
+
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+        path = os.path.join(self.export_folder, f"screenshot_{timestamp}.png")
+        pygame.image.save(surface, path)
+
+        if not self.recording:
+            self.status = "Screenshot saved"
+
+        print(f"Screenshot saved: {path}")
+
+def draw_controls(screen, font, vfx, recorder):
     mode_names = {"burst": "Spark Burst",
                   "aura": "Magic Aura",
                   "trail": "Trail Painter"
@@ -179,7 +242,10 @@ def draw_controls(screen, font, vfx):
         "C - Change Palette",
         "Up/Down - Particle Size",
         "Left/Right - Particle Lifetime",
-        "H - Hide controls | Esc - Exit"
+        "S - Save screenshot",
+        "R - Record 90 frames",
+        "H - Hide controls | Esc - Exit",
+        recorder.status
     ]
 
     pygame.draw.rect(screen, (0,0,0), (10,10,325, len(lines) * 19 + 20))
@@ -202,6 +268,11 @@ def main():
     vfx = ParticleSystem()
     font = pygame.font.SysFont("consolas", 16)
     show_controls = True
+    
+    save_image = False
+    project_folder = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    export_folder = os.path.join(project_folder, "exports")
+    recorder = FrameRecorder(export_folder)
 
     running = True
     while running:
@@ -242,6 +313,12 @@ def main():
                 elif event.key == pygame.K_h:
                     show_controls = not show_controls
 
+                elif event.key == pygame.K_s:
+                    save_image = True
+
+                elif event.key == pygame.K_r:
+                    recorder.start()
+
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                 if vfx.mode == "burst":
                     vfx.burst(event.pos)
@@ -261,8 +338,14 @@ def main():
         screen.fill(background)
         vfx.draw(screen)
 
+        if save_image:
+            recorder.save_screenshot(screen)
+            save_image = False
+
+        recorder.capture(screen, dt)
+
         if show_controls:
-            draw_controls(screen, font, vfx)
+            draw_controls(screen, font, vfx, recorder)
 
         pygame.display.flip()
 
