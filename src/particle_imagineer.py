@@ -161,6 +161,35 @@ class ParticleSystem():
         for particle in self.particles:
             particle.draw(surface)
 
+def draw_controls(screen, font, vfx):
+    mode_names = {"burst": "Spark Burst",
+                  "aura": "Magic Aura",
+                  "trail": "Trail Painter"
+    }
+
+    palette_names = ["Ember", "Glacier", "Arcane", "Spring"]
+
+    lines = [
+        "PARTICLE IMAGINEER",
+        f"Mode: {mode_names[vfx.mode]}",
+        f"Palette: {palette_names[vfx.palette_index]}",
+        f"Size: {vfx.size_scale:.2f}x Life: {vfx.life_scale:.2f}x",
+        "",
+        "1 Brust | 2 Aura | 3 Trail",
+        "C - Change Palette",
+        "Up/Down - Particle Size",
+        "Left/Right - Particle Lifetime",
+        "H - Hide controls | Esc - Exit"
+    ]
+
+    pygame.draw.rect(screen, (0,0,0), (10,10,325, len(lines) * 19 + 20))
+
+    y = 20
+    for line in lines:
+        text = font.render(line, True, (255,255,255))
+        screen.blit(text, (20,y))
+        y += 19
+
 def main():
 
     pygame.init()
@@ -171,6 +200,8 @@ def main():
     resolution = (800, 600)
     screen = pygame.display.set_mode(resolution)
     vfx = ParticleSystem()
+    font = pygame.font.SysFont("consolas", 16)
+    show_controls = True
 
     running = True
     while running:
@@ -208,6 +239,9 @@ def main():
                 elif event.key == pygame.K_LEFT:
                     vfx.adjust_life(-0.25)
 
+                elif event.key == pygame.K_h:
+                    show_controls = not show_controls
+
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                 if vfx.mode == "burst":
                     vfx.burst(event.pos)
@@ -226,6 +260,10 @@ def main():
         background = pygame.Color(12, 15, 24)
         screen.fill(background)
         vfx.draw(screen)
+
+        if show_controls:
+            draw_controls(screen, font, vfx)
+
         pygame.display.flip()
 
         dt = clock.tick(60)
